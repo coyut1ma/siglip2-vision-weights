@@ -1,0 +1,20 @@
+name: Mirror verified vision checkpoint
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download the pinned timm checkpoint and verify it
+        run: |
+          curl -fL --retry 3 --max-time 360 -o siglip2.safetensors 'https://huggingface.co/timm/vit_base_patch16_siglip_224.v2_webli/resolve/4c3661e5ac879a276ddc5ddc6d3f0ecc78fd5d82/model.safetensors?download=true'
+          echo '9106b0d8d9d02ea90fc3571fffd1557cf444736f695ee40b1e57c856bc3d9494  siglip2.safetensors' | sha256sum -c -
+      - name: Attach the verified file to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0.0 siglip2.safetensors --repo "$GITHUB_REPOSITORY"
